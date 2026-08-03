@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小七" />
+  <meta name="theme-color" content="#e8f0ea" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <title>小七</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="brand">小七</div>
+      <button id="btn-mood" class="chip" type="button">心情</button>
+    </header>
+
+    <div id="meters" class="meters" aria-hidden="true">
+      <div><span>饱</span><i id="m-hunger"></i></div>
+      <div><span>玩</span><i id="m-fun"></i></div>
+      <div><span>精神</span><i id="m-energy"></i></div>
+    </div>
+
+    <div id="stage" class="stage">
+      <div id="bubble" class="bubble hidden"></div>
+      <img id="pet" class="pet" alt="小七" draggable="false" />
+      <div id="ball" class="ball hidden"></div>
+      <div id="treat" class="treat hidden"></div>
+    </div>
+
+    <div id="rps" class="rps-overlay hidden">
+      <div class="rps-card">
+        <div class="rps-head">
+          <h2>和小七猜拳</h2>
+          <div class="rps-score">
+            <span>你 <b id="rps-you">0</b></span>
+            <span class="dot">·</span>
+            <span>小七 <b id="rps-pet">0</b></span>
+            <span class="dot">·</span>
+            <span>平 <b id="rps-draw">0</b></span>
+          </div>
+        </div>
+
+        <div id="rps-arena" class="rps-arena">
+          <div class="rps-side">
+            <div class="rps-label">你</div>
+            <div id="rps-you-hand" class="rps-hand">❔</div>
+          </div>
+          <div id="rps-vs" class="rps-vs">VS</div>
+          <div class="rps-side">
+            <div class="rps-label">小七</div>
+            <div id="rps-pet-hand" class="rps-hand">❔</div>
+          </div>
+        </div>
+
+        <p id="rps-status" class="rps-status">选一个出拳吧</p>
+
+        <div id="rps-choices" class="rps-choices">
+          <button type="button" class="rps-choice" data-rps="rock">
+            <span class="ico">✊</span><span>石头</span>
+          </button>
+          <button type="button" class="rps-choice" data-rps="scissors">
+            <span class="ico">✌️</span><span>剪刀</span>
+          </button>
+          <button type="button" class="rps-choice" data-rps="paper">
+            <span class="ico">✋</span><span>布</span>
+          </button>
+        </div>
+
+        <div id="rps-actions" class="rps-actions hidden">
+          <button type="button" id="rps-again" class="primary">再来一局</button>
+          <button type="button" id="rps-close" class="ghost">先这样</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="dock">
+      <button type="button" data-act="pet">摸摸</button>
+      <button type="button" data-act="feed">喂食</button>
+      <button type="button" data-act="treat">零食</button>
+      <button type="button" data-act="ball">追球</button>
+      <button type="button" data-act="rps">猜拳</button>
+      <button type="button" data-act="jump">蹦跳</button>
+    </nav>
+
+    <p class="hint">拖小七可移动 · Safari 分享 → 添加到主屏幕</p>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
