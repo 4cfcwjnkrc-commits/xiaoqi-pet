@@ -6,9 +6,9 @@
 
 见 [web/README.md](web/README.md)。
 
-**公网访问（GitHub Pages）**：部署后任意手机打开（链接以仓库为准）：
+**公网访问（GitHub Pages）**：任意手机打开：
 
-`https://<你的用户名>.github.io/xiaoqi-pet/`
+https://4cfcwjnkrc-commits.github.io/xiaoqi-pet/
 
 本机预览：
 

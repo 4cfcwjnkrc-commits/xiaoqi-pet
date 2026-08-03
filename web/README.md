@@ -4,13 +4,13 @@
 
 ## 公网访问（推荐分享给别人）
 
-本仓库通过 GitHub Pages 发布 `web/`。部署成功后，任意网络下的手机可打开：
+任意网络下的手机可打开：
 
-`https://<你的用户名>.github.io/xiaoqi-pet/`
+**https://4cfcwjnkrc-commits.github.io/xiaoqi-pet/**
 
-（推送 `main` 后，在仓库 Actions 里看 Deploy GitHub Pages 是否成功；Settings → Pages 确认 Source 为 GitHub Actions。）
+仓库：https://github.com/4cfcwjnkrc-commits/xiaoqi-pet  
 
-把该链接发给朋友即可，**不需要**同一 WiFi，也**不需要**你的电脑一直开着。每人手机里各自玩网页版小七，不会控制你电脑桌面上的宠物。
+站点内容在 `docs/`（与 `web/` 同步）。更新网页后把改动复制到 `docs/` 再推送 `main` 即可。
 
 ## 本机预览
 
