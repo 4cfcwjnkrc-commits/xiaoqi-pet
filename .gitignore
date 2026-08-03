@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Local runtime / secrets
+config.json
+
+# Large / intermediate media
+*.mp4
+*.mov
+*.avi
+*.mkv
+assets/custom/_*.png
+assets/custom/_*.jpg
+assets/source_*.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,22 @@
+{
+  "name": "小七",
+  "short_name": "小七",
+  "description": "手机网页宠物小七：摸摸、喂食、追球、猜拳",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e8f0ea",
+  "theme_color": "#e8f0ea",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
