@@ -75,7 +75,8 @@ html, body {
 .chip {
   border: 0;
   background: var(--chip);
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-radius: 999px;
   padding: 8px 14px;
   font-size: 0.88rem;
@@ -95,7 +96,8 @@ html, body {
   align-items: center;
   padding: 8px 10px;
   background: var(--chip);
-  backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-radius: 16px;
   z-index: 5;
   box-shadow: 0 4px 16px rgba(40, 30, 20, 0.06);
@@ -160,16 +162,16 @@ html, body {
   touch-action: none;
   background: #efe6da;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    0 14px 36px rgba(40, 30, 20, 0.12);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 8px 20px rgba(40, 30, 20, 0.1);
 }
 
-/* 豆包房间整图背景：按舞台比例完整铺满 */
+/* 手机压缩背景：解码更小，减少掉帧 */
 .room-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url("decor/room_bg_8.jpg?v=20") center / 100% 100% no-repeat;
+  background: url("decor/room_bg_m.jpg?v=47") center / cover no-repeat;
   pointer-events: none;
 }
 
@@ -333,7 +335,8 @@ html, body {
   top: 0;
   z-index: 5;
   transform: translate3d(0, 0, 0) translate(-50%, -50%);
-  filter: drop-shadow(0 10px 12px rgba(40, 30, 20, 0.22));
+  /* 不用 filter：canvas 每帧重绘时 drop-shadow 在手机上极卡 */
+  filter: none;
   will-change: transform;
   opacity: 1;
   transition: none;
@@ -367,7 +370,7 @@ canvas.pet {
 .pet.jump { animation: none; }
 .pet.spin { animation: spinny 0.9s ease; }
 .pet.wiggle { animation: wiggle 0.6s ease; }
-.pet.sleeping { filter: drop-shadow(0 12px 16px rgba(40, 30, 20, 0.22)) brightness(0.88); }
+.pet.sleeping { filter: none; opacity: 0.92; }
 
 @keyframes bounce {
   0%, 100% { transform: translate3d(var(--px, 0px), var(--py, 0px), 0) translate(-50%, -50%) scale(1); }
@@ -395,6 +398,8 @@ canvas.pet {
 
 .bubble {
   position: absolute;
+  left: 0;
+  top: 0;
   z-index: 4;
   max-width: 70%;
   padding: 9px 14px;
@@ -405,13 +410,14 @@ canvas.pet {
   color: #5a3d4a;
   box-shadow: 0 6px 18px rgba(180, 80, 110, 0.12);
   pointer-events: none;
-  transform: translate(-50%, -120%);
+  transform: translate3d(0, 0, 0) translate(-50%, -120%);
+  will-change: transform;
   animation: bubblePop 0.28s ease;
 }
 
 @keyframes bubblePop {
-  from { transform: translate(-50%, -110%) scale(0.92); opacity: 0; }
-  to { transform: translate(-50%, -120%) scale(1); opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .float-emote {
@@ -461,9 +467,12 @@ canvas.pet {
 
 .ball, .treat {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 36px;
   height: 36px;
-  transform: translate(-50%, -50%);
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
+  will-change: transform;
   z-index: 3;
 }
 
