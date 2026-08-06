@@ -15,8 +15,8 @@
   const titleEl = $("#title");
   const SAVE_KEY = "xiaoqi-pet-v1";
 
-  const SV = (window.__SPRITE_V || "46");
-  const AUDIO_V = "46";
+  const SV = (window.__SPRITE_V || "47");
+  const AUDIO_V = "47";
   const SOUND_KEY = "xiaoqi-sound-on";
 
   /** 背景音乐 + 用户提供的小狗叫声（maltese / small_dog） */
@@ -189,7 +189,15 @@
     return p;
   }
   function preloadAll() {
-    Object.values(rawFrames).forEach((list) => list.forEach(preloadSrc));
+    // 先待机/走路，其余动作空闲时再补，减轻开局解码卡顿
+    const first = [...(rawFrames.idle || []), ...(rawFrames.walk || [])];
+    const rest = Object.entries(rawFrames)
+      .filter(([k]) => k !== "idle" && k !== "walk")
+      .flatMap(([, list]) => list);
+    Promise.all(first.map(preloadSrc)).then(() => {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 180));
+      idle(() => rest.forEach(preloadSrc));
+    });
   }
   preloadAll();
 
@@ -478,11 +486,14 @@
 
   function placeBubble() {
     if (bubble.classList.contains("hidden")) return;
-    bubble.style.left = `${state.x * stageSize.w}px`;
-    bubble.style.top = `${state.y * stageSize.h - 70}px`;
+    const x = state.x * stageSize.w;
+    const y = state.y * stageSize.h - 70;
+    const tf = `translate3d(${x}px, ${y}px, 0) translate(-50%, -120%)`;
+    if (bubble.style.transform !== tf) bubble.style.transform = tf;
   }
 
   const stageSize = { w: 0, h: 0 };
+  let lastPetTf = "";
   function refreshStageSize() {
     const rect = stage.getBoundingClientRect();
     stageSize.w = rect.width;
@@ -497,10 +508,12 @@
     if (cssW === canvasCssW && cssH === canvasCssH && petEl.width) return;
     canvasCssW = cssW;
     canvasCssH = cssH;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // 手机限制 DPR，减小 canvas 像素量
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     petEl.width = Math.max(1, Math.round(cssW * dpr));
     petEl.height = Math.max(1, Math.round(cssH * dpr));
     petCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    petCtx.imageSmoothingEnabled = true;
     if (drawnSrc) paintPet(drawnSrc, true);
   }
 
@@ -533,13 +546,12 @@
     const drawY = isAirborne() ? state.y : state.y + state.draw_y_off;
     const x = state.x * stageSize.w;
     const y = drawY * stageSize.h;
-    // GPU 合成位移，避免改 left/top 触发布局
     const tf = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-    if (petEl.style.transform !== tf) petEl.style.transform = tf;
-    if (petGhost) {
-      if (petGhost.style.transform !== tf) petGhost.style.transform = tf;
+    if (tf !== lastPetTf) {
+      lastPetTf = tf;
+      petEl.style.transform = tf;
+      if (petGhost) petGhost.style.transform = tf;
     }
-    // 朝向变化时重绘
     if (state._lastFace !== state.facing && drawnSrc) paintPet(drawnSrc, true);
     placeBubble();
   }
@@ -960,8 +972,10 @@
   function placeBall() {
     if (!state.ball) return;
     if (!stageSize.w) refreshStageSize();
-    ballEl.style.left = `${state.ball.x * stageSize.w}px`;
-    ballEl.style.top = `${state.ball.y * stageSize.h}px`;
+    const x = state.ball.x * stageSize.w;
+    const y = state.ball.y * stageSize.h;
+    const tf = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    if (ballEl.style.transform !== tf) ballEl.style.transform = tf;
   }
 
   function tossBall() {
@@ -1021,8 +1035,10 @@
   function placeTreat() {
     if (!state.treat) return;
     if (!stageSize.w) refreshStageSize();
-    treatEl.style.left = `${state.treat.x * stageSize.w}px`;
-    treatEl.style.top = `${state.treat.y * stageSize.h}px`;
+    const x = state.treat.x * stageSize.w;
+    const y = state.treat.y * stageSize.h;
+    const tf = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    if (treatEl.style.transform !== tf) treatEl.style.transform = tf;
   }
 
   function syncRpsScore() {
@@ -1306,7 +1322,11 @@
   });
 
   let last = performance.now();
+  let rafId = 0;
+  let pageVisible = !document.hidden;
   function tick(now) {
+    rafId = 0;
+    if (!pageVisible) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
@@ -1319,7 +1339,7 @@
 
     state.saveCd -= dt;
     if (state.saveCd <= 0) {
-      state.saveCd = 4;
+      state.saveCd = 8;
       saveNow();
       updateHud();
     }
@@ -1339,7 +1359,6 @@
       state.goingToDen ||
       (!!state.drag && state.drag.moved);
     updateGroundPhysics(dt, moving && !isAirborne());
-    placePet();
 
     autonomy(dt);
 
@@ -1384,7 +1403,6 @@
         state.x += Math.sign(dx) * Math.min(sp, Math.abs(dx));
         state.x = clamp(state.x, p.x_min, p.x_max);
       }
-      placePet();
       placeBall();
 
       if (dist < 0.12) {
@@ -1438,7 +1456,6 @@
         state.x += Math.sign(dx) * Math.min(sp, Math.abs(dx));
         state.x = clamp(state.x, p.x_min, p.x_max);
       }
-      placePet();
       placeTreat();
 
       const nearX = Math.abs(dx) < 0.15;
@@ -1466,7 +1483,14 @@
     }
 
     enforceGround();
-    requestAnimationFrame(tick);
+    placePet();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (rafId) return;
+    last = performance.now();
+    rafId = requestAnimationFrame(tick);
   }
 
   loadSave();
@@ -1497,17 +1521,23 @@
     placeTreat();
   });
   document.addEventListener("visibilitychange", () => {
+    pageVisible = !document.hidden;
     if (document.hidden) {
       saveNow();
       if (sound.bgm) sound.bgm.pause();
-    } else if (sound.on && sound.unlocked) {
-      sound.startBgm();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else {
+      if (sound.on && sound.unlocked) sound.startBgm();
+      startLoop();
     }
   });
-  requestAnimationFrame(tick);
+  startLoop();
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=46", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=47", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => {});
   }
