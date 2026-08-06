@@ -131,15 +131,21 @@
   }
 
   function updateHud() {
-    $("#m-hunger").style.setProperty("--v", `${state.hunger}%`);
-    $("#m-fun").style.setProperty("--v", `${state.fun}%`);
-    $("#m-energy").style.setProperty("--v", `${state.energy}%`);
-    $("#m-aff").textContent = String(state.affection | 0);
-    titleEl.textContent = affectionTitle();
-    $("#m-hunger").parentElement.classList.toggle("low", state.hunger < 28);
-    $("#m-fun").parentElement.classList.toggle("low", state.fun < 28);
-    $("#m-energy").parentElement.classList.toggle("low", state.energy < 28);
+    const hunger = $("#m-hunger");
+    const fun = $("#m-fun");
+    const energy = $("#m-energy");
+    const aff = $("#m-aff");
+    if (!hunger || !fun || !energy || !aff) return;
+    hunger.style.setProperty("--v", `${state.hunger}%`);
+    fun.style.setProperty("--v", `${state.fun}%`);
+    energy.style.setProperty("--v", `${state.energy}%`);
+    aff.textContent = String(state.affection | 0);
+    if (titleEl) titleEl.textContent = affectionTitle();
+    hunger.parentElement.classList.toggle("low", state.hunger < 28);
+    fun.parentElement.classList.toggle("low", state.fun < 28);
+    energy.parentElement.classList.toggle("low", state.energy < 28);
 
+    if (!needChip) return;
     let need = "";
     if (state.hunger < 28) need = "饿饿…想吃饭";
     else if (state.energy < 28) need = "困困…想休息";
