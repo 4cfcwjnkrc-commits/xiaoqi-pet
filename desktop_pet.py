@@ -364,25 +364,53 @@ class SpriteBank:
         if len(self.frames["walk"]) == 1:
             self.frames["walk"] = self.frames["walk"] * 4
 
+        # 站姿锚点：双脚站立；所有主动作首尾回站（姿势匹配）
+        stand = self.frames["idle"][0]
+        self.frames["stand"] = [stand]
+        for name in ("walk", "idle", "happy", "walk_blink", "idle_blink"):
+            if name in self.frames and self.frames[name]:
+                mid = self.frames[name]
+                self.frames[name] = [stand] + list(mid) + [stand]
+
         base_rgba = self._rgba_sequence("idle") or self._rgba_sequence("walk")
         happy_rgba = self._rgba_sequence("happy") or base_rgba
+        sleep_rgba = self._rgba_sequence("sleep")
+        jump_rgba = self._rgba_sequence("jump")
         if not base_rgba:
             base_rgba = [_load_rgba(self.folder / "walk_0.png", self.scale)]
         src = happy_rgba or base_rgba
         idle_src = base_rgba
 
-        sleep_frames = [_flatten_on_key(_draw_zzz(im)) for im in idle_src]
+        if sleep_rgba:
+            sleep_frames = []
+            for i, im in enumerate(sleep_rgba):
+                sleep_frames.append(
+                    _flatten_on_key(_draw_zzz(im) if i % 2 else im)
+                )
+            # 睡醒后由桥接播站姿；序列本身保持睡姿循环
+        else:
+            sleep_frames = [_flatten_on_key(_draw_zzz(im)) for im in idle_src]
+
         eat_frames = [_flatten_on_key(_fx(im, _draw_bone, _draw_sparkles)) for im in idle_src]
         play_frames = [_flatten_on_key(_fx(im, _draw_stars, _draw_notes)) for im in src]
 
-        # 蹦跳：压扁落地 → 拉长起跳 → 腾空爱心
-        jump_frames = [
-            _flatten_on_key(_fx(_squash(src[0], 1.12, 0.88), _draw_hearts, _draw_blush)),
-            _flatten_on_key(_fx(_squash(_bob(src[0], -4), 0.92, 1.12), _draw_hearts, _draw_sparkles)),
-            _flatten_on_key(_fx(_bob(src[min(1, len(src) - 1)], -10), _draw_hearts, _draw_sparkles)),
-            _flatten_on_key(_fx(_squash(_bob(src[0], -6), 0.95, 1.08), _draw_hearts)),
-            _flatten_on_key(_fx(_squash(src[0], 1.08, 0.90), _draw_hearts, _draw_blush)),
-        ]
+        # 蹦跳：优先用视频帧，否则程序变形
+        if jump_rgba:
+            jump_frames = [_flatten_on_key(_fx(im, _draw_hearts, _draw_sparkles)) for im in jump_rgba]
+            hop_frames = [_flatten_on_key(_fx(im, _draw_sparkles)) for im in jump_rgba]
+            # 首尾回站姿
+            jump_frames = [stand] + jump_frames + [stand]
+            hop_frames = [stand] + hop_frames + [stand]
+        else:
+            jump_frames = [
+                _flatten_on_key(_fx(_squash(src[0], 1.12, 0.88), _draw_hearts, _draw_blush)),
+                _flatten_on_key(_fx(_squash(_bob(src[0], -4), 0.92, 1.12), _draw_hearts, _draw_sparkles)),
+                _flatten_on_key(_fx(_bob(src[min(1, len(src) - 1)], -10), _draw_hearts, _draw_sparkles)),
+                _flatten_on_key(_fx(_squash(_bob(src[0], -6), 0.95, 1.08), _draw_hearts)),
+                _flatten_on_key(_fx(_squash(src[0], 1.08, 0.90), _draw_hearts, _draw_blush)),
+            ]
+            hop_frames = None
+            jump_frames = [stand] + jump_frames + [stand]
 
         # 好奇歪头：上下轻晃 + 问号泡泡
         tilt_frames = []
@@ -410,15 +438,17 @@ class SpriteBank:
             spun = _bob(_squash(im, 1.0 + (i % 2) * 0.06, 1.0 - (i % 2) * 0.06), -4 - (i % 3) * 3)
             spin_frames.append(_flatten_on_key(_fx(spun, _draw_stars, _draw_hearts)))
 
-        # 连续小跳（hop）：轻快 + 闪光
-        hop_frames = [
-            _flatten_on_key(_fx(_squash(src[0], 1.1, 0.9), _draw_sparkles)),
-            _flatten_on_key(_fx(_squash(_bob(src[0], -8), 0.9, 1.12), _draw_sparkles)),
-            _flatten_on_key(_fx(_bob(src[0], -14), _draw_sparkles, _draw_hearts)),
-            _flatten_on_key(_squash(_bob(src[0], -6), 0.94, 1.06)),
-            _flatten_on_key(_fx(_squash(src[0], 1.08, 0.92), _draw_blush)),
-            _flatten_on_key(_fx(_squash(_bob(src[0], -10), 0.92, 1.1), _draw_sparkles)),
-        ]
+        # 连续小跳（hop）：有视频则共用 jump，否则程序变形
+        if hop_frames is None:
+            hop_frames = [
+                _flatten_on_key(_fx(_squash(src[0], 1.1, 0.9), _draw_sparkles)),
+                _flatten_on_key(_fx(_squash(_bob(src[0], -8), 0.9, 1.12), _draw_sparkles)),
+                _flatten_on_key(_fx(_bob(src[0], -14), _draw_sparkles, _draw_hearts)),
+                _flatten_on_key(_squash(_bob(src[0], -6), 0.94, 1.06)),
+                _flatten_on_key(_fx(_squash(src[0], 1.08, 0.92), _draw_blush)),
+                _flatten_on_key(_fx(_squash(_bob(src[0], -10), 0.92, 1.1), _draw_sparkles)),
+            ]
+            hop_frames = [stand] + hop_frames + [stand]
 
         # 吓一跳：冷汗 + 压扁弹开
         scare_frames = [
@@ -1449,6 +1479,7 @@ class DesktopPet:
 
         self._frame_i = 0
         self._anim_acc = 0.0
+        self._bridge_t = 0.0
         self._last_t = time.time()
         self._action = "walk"
         self._jump_phase = 0.0
@@ -1952,6 +1983,9 @@ class DesktopPet:
             self.brain.just_woke = False
             if self.brain.last_line:
                 self._say(self.brain.last_line, 1400)
+            # 睡醒 → 站姿桥接 → 待机
+            self._bridge_t = 0.28
+            self._frame_i = 0
 
         prev_state = self.brain.state
         prev_fetch = self.brain.fetch_mode
@@ -1972,6 +2006,12 @@ class DesktopPet:
                     self._say(self.brain.last_line, 1400)
             self._frame_i = 0
             self._jump_phase = 0.0
+            # 切入主动作前先短站姿匹配
+            if self.brain.state != State.SLEEP:
+                self._bridge_t = 0.18
+        if prev_state == State.SLEEP and self.brain.state != State.SLEEP:
+            self._bridge_t = 0.28
+            self._frame_i = 0
         # PLAY / 计分追球结束
         if prev_state == State.PLAY and self.brain.state != State.PLAY:
             if self.brain.last_line:
@@ -1994,11 +2034,31 @@ class DesktopPet:
             State.TILT,
         ):
             fps = max(fps, 12)
+        # 主动作后段减速缓冲
+        try:
+            seq_n = max(1, len(self.sprites.frames.get(self._action, [])))
+            prog = (self._frame_i % seq_n) / seq_n
+            if prog > 0.7 and self.brain.state in (
+                State.JUMP,
+                State.HOP,
+                State.SPIN,
+                State.WIGGLE,
+                State.TILT,
+                State.HAPPY,
+                State.EAT,
+            ):
+                fps = max(6, int(fps * 0.65))
+        except Exception:
+            pass
+        if self._bridge_t > 0:
+            self._bridge_t = max(0.0, self._bridge_t - dt)
+            fps = max(6, int(fps * 0.5))
         self._anim_acc += dt
         frame_dur = 1.0 / fps
         while self._anim_acc >= frame_dur:
             self._anim_acc -= frame_dur
-            self._frame_i += 1
+            if self._bridge_t <= 0:
+                self._frame_i += 1
 
         speed = self.base_speed * self.brain.speed_mul
 
@@ -2128,7 +2188,10 @@ class DesktopPet:
         if self.brain.state == State.TREAT:
             self._action = "walk_blink" if self.brain.blink else "walk"
 
-        photo = self.sprites.get_tk(self._action, self._frame_i, self.brain.facing)
+        if getattr(self, "_bridge_t", 0) > 0 and "stand" in self.sprites.frames:
+            photo = self.sprites.get_tk("stand", 0, self.brain.facing)
+        else:
+            photo = self.sprites.get_tk(self._action, self._frame_i, self.brain.facing)
         self.label.configure(image=photo)
         self.label.image = photo
         self.root.geometry(f"{self.pet_w}x{self.pet_h}+{int(draw_x)}+{int(draw_y)}")

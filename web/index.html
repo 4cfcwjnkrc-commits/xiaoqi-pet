@@ -10,7 +10,10 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>小七</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=44" />
+  <script>
+    window.__SPRITE_V = "44";
+  </script>
 </head>
 <body>
   <div id="app">
@@ -19,7 +22,10 @@
         <div class="brand">小七</div>
         <div id="title" class="title">新朋友</div>
       </div>
-      <button id="btn-mood" class="chip" type="button" aria-pressed="false">心情</button>
+      <div class="top-actions">
+        <button id="btn-mood" class="chip" type="button" aria-pressed="false">心情</button>
+        <button id="btn-sound" class="chip" type="button" aria-pressed="true" title="背景音乐与叫声">🔊</button>
+      </div>
     </header>
 
     <div id="status" class="status" aria-label="状态">
@@ -30,36 +36,23 @@
     </div>
 
     <div id="stage" class="stage">
-      <div class="room-wall" aria-hidden="true"></div>
-      <div class="room-window" aria-hidden="true">
-        <div class="pane"></div>
-        <div class="pane"></div>
-        <div class="sill"></div>
-      </div>
-      <div class="room-shelf" aria-hidden="true"></div>
-      <div class="room-plant" aria-hidden="true"></div>
-      <div class="room-floor" aria-hidden="true"></div>
-      <div class="room-rug" aria-hidden="true"></div>
-      <div class="room-glow" aria-hidden="true"></div>
-
-      <div class="deco doghouse" aria-hidden="true">
-        <div class="dh-roof"></div>
-        <div class="dh-body"></div>
-        <div class="dh-door"></div>
-        <div class="dh-sign">七</div>
-      </div>
-      <div class="deco bowl" aria-hidden="true"></div>
-      <div class="deco bone-toy" aria-hidden="true"></div>
-      <div class="deco tennis" aria-hidden="true"></div>
-      <div class="deco rope" aria-hidden="true"></div>
-      <div class="deco cushion" aria-hidden="true"></div>
-      <div class="deco squeaky" aria-hidden="true"></div>
+      <div class="room-bg" aria-hidden="true"></div>
 
       <div id="bubble" class="bubble hidden"></div>
-      <img id="pet" class="pet" alt="小七" src="sprites/idle_0.png" draggable="false" />
+      <img id="pet-ghost" class="pet pet-ghost" alt="" draggable="false" aria-hidden="true" />
+      <canvas id="pet" class="pet" width="256" height="256" role="img" aria-label="小七"></canvas>
       <div id="ball" class="ball hidden"></div>
       <div id="treat" class="treat hidden"></div>
       <div id="need-chip" class="need-chip hidden"></div>
+
+      <nav class="dock" aria-label="操作">
+        <button type="button" data-act="pet"><span class="ico">🐾</span><span>摸摸</span></button>
+        <button type="button" data-act="feed"><span class="ico">🥣</span><span>喂食</span></button>
+        <button type="button" data-act="treat"><span class="ico">🍪</span><span>零食</span></button>
+        <button type="button" data-act="ball"><span class="ico">🎾</span><span>追球</span></button>
+        <button type="button" data-act="rps"><span class="ico">✊</span><span>猜拳</span></button>
+        <button type="button" data-act="jump"><span class="ico">✨</span><span>蹦跳</span></button>
+      </nav>
     </div>
 
     <div id="rps" class="rps-overlay hidden">
@@ -107,15 +100,6 @@
         </div>
       </div>
     </div>
-
-    <nav class="dock" aria-label="操作">
-      <button type="button" data-act="pet"><span class="ico">🐾</span><span>摸摸</span></button>
-      <button type="button" data-act="feed"><span class="ico">🥣</span><span>喂食</span></button>
-      <button type="button" data-act="treat"><span class="ico">🍪</span><span>零食</span></button>
-      <button type="button" data-act="ball"><span class="ico">🎾</span><span>追球</span></button>
-      <button type="button" data-act="rps"><span class="ico">✊</span><span>猜拳</span></button>
-      <button type="button" data-act="jump"><span class="ico">✨</span><span>蹦跳</span></button>
-    </nav>
 
     <p class="hint">拖小七可移动 · 闲着会自己走走 · Safari 可加到主屏幕</p>
   </div>

@@ -84,6 +84,19 @@ python make_pet_from_photo.py "D:\照片\我的狗.png"
 
 只要 `assets/custom/walk_0.png` 存在，就会优先用你的图。
 
+## 用阿里云万相生成房间装饰（沙发 / 空调）
+
+1. 在 [百炼控制台](https://bailian.console.aliyun.com/) 创建 API Key  
+2. 把项目根目录 `.env` 里的 `DASHSCOPE_API_KEY=sk-xxx` 换成你的密钥（也可复制 `.env.example`）  
+3. 安装依赖并生成：
+
+```bash
+pip install -r requirements.txt
+python generate_decor.py
+```
+
+会生成透明底的 `web/decor/sofa.png`、`web/decor/ac.png`（并同步到 `docs/decor/`）。只生成沙发：`python generate_decor.py --only sofa`
+
 ## 配置 `config.json`
 
 | 字段 | 含义 | 默认 |

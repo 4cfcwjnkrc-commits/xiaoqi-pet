@@ -32,11 +32,13 @@ html, body {
 
 #app {
   position: relative;
+  width: min(100%, 430px);
   height: 100%;
-  padding: calc(10px + var(--safe-t)) 12px calc(10px + var(--safe-b));
+  margin: 0 auto;
+  padding: calc(8px + var(--safe-t)) 10px calc(8px + var(--safe-b));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .top {
@@ -44,6 +46,13 @@ html, body {
   align-items: center;
   justify-content: space-between;
   z-index: 5;
+  gap: 8px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .identity {
@@ -138,125 +147,106 @@ html, body {
 }
 
 .stage {
+  /* 手机竖屏 9:19.5；互动栏已收入场景内，舞台可更高 */
+  --stage-ratio: 9 / 19.5;
   position: relative;
-  flex: 1;
-  min-height: 280px;
-  border-radius: 28px;
+  flex: 0 1 auto;
+  width: min(100%, calc((100dvh - 7.5rem - var(--safe-t) - var(--safe-b)) * 9 / 19.5));
+  aspect-ratio: var(--stage-ratio);
+  max-height: calc(100dvh - 7.5rem - var(--safe-t) - var(--safe-b));
+  margin: 0 auto;
+  border-radius: 22px;
   overflow: hidden;
   touch-action: none;
+  background: #efe6da;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
     0 14px 36px rgba(40, 30, 20, 0.12);
 }
 
-.room-wall {
+/* 豆包房间整图背景：按舞台比例完整铺满 */
+.room-bg {
   position: absolute;
-  inset: 0 0 34% 0;
+  inset: 0;
+  z-index: 0;
+  background: url("decor/room_bg_8.jpg?v=20") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.room-wall,
+.room-floor,
+.room-rug,
+.room-ac,
+.room-sofa,
+.doghouse {
+  display: none;
+}
+
+/* 立式空调：靠墙（墙脚线附近），叠在地毯之上 */
+.room-ac {
+  left: 3%;
+  bottom: 34%;
+  width: min(14vw, 56px);
+  height: auto;
+  z-index: 3;
+  filter: drop-shadow(0 8px 12px rgba(40, 50, 60, 0.16));
+}
+
+.room-ac img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.room-ac.fallback {
+  width: 40px;
+  height: 140px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #f4f6f8 0 28%, #c9d0d6 28% 42%, #f7f9fb 42% 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.room-ac.fallback::before {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 12%;
+  height: 18%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #9fd0ea, #7eb8d8);
+}
+
+/* 破沙发：靠右墙脚，叠在地毯之上 */
+.room-sofa {
+  right: 2%;
+  left: auto;
+  bottom: 33%;
+  width: min(48vw, 200px);
+  height: auto;
+  z-index: 3;
+  filter: drop-shadow(0 10px 14px rgba(40, 30, 20, 0.18));
+}
+
+.room-sofa img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.room-sofa.fallback {
+  width: min(48vw, 200px);
+  height: 88px;
   background:
-    linear-gradient(180deg, #f5f8f4 0%, var(--wall) 70%, #e4ece5 100%);
-}
-
-.room-window {
-  position: absolute;
-  top: 10%;
-  right: 10%;
-  width: 28%;
-  height: 26%;
-  border-radius: 14px;
-  background: linear-gradient(160deg, #9ec8e8, #cfe6f5 55%, #e8f4fb);
-  box-shadow:
-    inset 0 0 0 5px #f7faf7,
-    0 8px 18px rgba(80, 110, 140, 0.18);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  overflow: hidden;
-}
-
-.room-window .pane {
-  border-right: 3px solid rgba(247, 250, 247, 0.9);
-}
-
-.room-window .pane:last-of-type {
-  border-right: 0;
-}
-
-.room-window .sill {
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: -8px;
-  height: 10px;
-  border-radius: 6px;
-  background: #e8eee8;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.04);
-}
-
-.room-shelf {
-  position: absolute;
-  top: 18%;
-  left: 8%;
-  width: 18%;
-  height: 8px;
-  border-radius: 4px;
-  background: #cbb79a;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.05);
-}
-
-.room-shelf::before,
-.room-shelf::after {
-  content: "";
-  position: absolute;
-  bottom: 10px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
-.room-shelf::before {
-  left: 12%;
-  background: #e8a0a8;
-}
-
-.room-shelf::after {
-  left: 48%;
-  width: 18px;
-  height: 12px;
-  border-radius: 4px;
-  background: #8eb8c8;
-}
-
-.room-plant {
-  position: absolute;
-  left: 7%;
-  bottom: 36%;
-  width: 34px;
-  height: 48px;
-}
-
-.room-plant::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  width: 22px;
-  height: 28px;
-  transform: translateX(-50%);
-  background:
-    radial-gradient(circle at 30% 40%, #6faf7a 0 42%, transparent 43%),
-    radial-gradient(circle at 70% 35%, #5a9a68 0 38%, transparent 39%),
-    radial-gradient(circle at 50% 55%, #7cbc84 0 40%, transparent 41%);
-}
-
-.room-plant::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 20px;
-  height: 16px;
-  transform: translateX(-50%);
-  border-radius: 4px 4px 8px 8px;
-  background: #d4786a;
+    radial-gradient(ellipse at 30% 40%, #c4b8a0 0 8%, transparent 9%),
+    linear-gradient(180deg, #5f6f4e 0 45%, #556447 45% 100%);
+  border-radius: 16px 16px 10px 10px;
+  clip-path: polygon(0 18%, 8% 0, 40% 8%, 55% 0, 78% 12%, 100% 4%, 100% 100%, 0 100%);
+  opacity: 0.95;
 }
 
 .room-floor {
@@ -264,43 +254,51 @@ html, body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 36%;
+  height: 40%;
+  z-index: 0;
   background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.06) 0 12px,
-      transparent 12px 28px
-    ),
-    linear-gradient(180deg, #e2d0b4 0%, var(--floor) 40%, #c9b18f 100%);
-  box-shadow: inset 0 12px 24px rgba(120, 90, 50, 0.08);
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 20px, transparent 20px 40px),
+    linear-gradient(180deg, #eadfca, #d8c6a8);
+  box-shadow: inset 0 14px 26px rgba(120, 90, 50, 0.08);
 }
 
+/* 动画几何地毯：在家具下层 */
 .room-rug {
   position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 8%;
-  height: 16%;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at center, #f2d6c4 0 42%, #e7b9a2 55%, transparent 70%);
-  opacity: 0.9;
-}
-
-.room-glow {
-  position: absolute;
-  top: 8%;
+  left: 6%;
   right: 6%;
-  width: 40%;
-  height: 40%;
-  background: radial-gradient(circle, rgba(255, 250, 220, 0.45), transparent 68%);
+  bottom: 5%;
+  height: 30%;
+  border-radius: 16px;
+  z-index: 1;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 0.08fr 0.95fr 0.75fr 0.08fr 1.2fr;
+  box-shadow: 0 10px 18px rgba(40, 30, 20, 0.14);
+  animation: rugBreathe 6s ease-in-out infinite;
   pointer-events: none;
-  animation: sunShift 12s ease-in-out infinite alternate;
 }
 
-@keyframes sunShift {
-  from { opacity: 0.55; transform: translate(-4%, 2%); }
-  to { opacity: 0.9; transform: translate(2%, -2%); }
+@keyframes rugBreathe {
+  0%, 100% { filter: saturate(1); }
+  50% { filter: saturate(1.08); }
+}
+
+.rug-dots {
+  background:
+    radial-gradient(circle, #9aa3ad 2px, transparent 2.4px) center / 12px 12px,
+    #f5f4f1;
+}
+
+.rug-bar { background: #5c4030; }
+.rug-green { background: linear-gradient(180deg, #c2d3b4, #a9bf98); }
+.rug-blue { background: linear-gradient(180deg, #7ecceb, #5fb6d8); }
+.rug-grid {
+  background:
+    linear-gradient(#5c4030, #5c4030) top / 100% 8px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 9px, rgba(70, 70, 70, 0.2) 9px 10px),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(70, 70, 70, 0.2) 9px 10px),
+    #f7f5f1;
 }
 
 .deco {
@@ -309,226 +307,21 @@ html, body {
   pointer-events: none;
 }
 
-/* 狗窝 */
+/* 保留原图狗窝 */
 .doghouse {
   left: 6%;
-  bottom: 14%;
-  width: 118px;
-  height: 108px;
+  bottom: 7%;
+  width: min(44vw, 180px);
+  z-index: 4;
+  filter: drop-shadow(0 10px 14px rgba(40, 30, 20, 0.2));
 }
 
-.dh-roof {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  top: 0;
-  height: 42px;
-  background: linear-gradient(180deg, #c45c4a, #a8483a);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.08));
-}
-
-.dh-body {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 34px;
-  bottom: 0;
-  background: linear-gradient(180deg, #e8c9a0, #d4b084);
-  border-radius: 4px 4px 8px 8px;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 8px 14px rgba(60, 40, 20, 0.15);
-}
-
-.dh-door {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 42px;
-  height: 48px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 30%, #5a4638 0 58%, #4a382e 70%);
-  border-radius: 22px 22px 6px 6px;
-  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.25);
-}
-
-.dh-sign {
-  position: absolute;
-  right: 22px;
-  top: 48px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #f0e4d0;
-  color: #a8483a;
-  font-size: 11px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
-}
-
-/* 食盆 */
-.bowl {
-  left: 38%;
-  bottom: 11%;
-  width: 42px;
-  height: 18px;
-  background: linear-gradient(180deg, #f2f2f2, #d8d8d8);
-  border-radius: 40% 40% 50% 50%;
-  box-shadow: 0 4px 0 #bdbdbd, 0 8px 12px rgba(0, 0, 0, 0.1);
-}
-
-.bowl::before {
-  content: "";
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  top: 3px;
-  height: 8px;
-  border-radius: 50%;
-  background: #c4a574;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
-/* 骨头玩具 */
-.bone-toy {
-  right: 16%;
-  bottom: 18%;
-  width: 44px;
-  height: 14px;
-  background: #f4e8d0;
-  border-radius: 8px;
-  transform: rotate(-18deg);
-  box-shadow: 0 3px 6px rgba(80, 50, 20, 0.15);
-}
-
-.bone-toy::before,
-.bone-toy::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  margin-top: -8px;
-  border-radius: 50%;
-  background: #f4e8d0;
-  box-shadow: 0 12px 0 #f4e8d0;
-}
-
-.bone-toy::before { left: -6px; }
-.bone-toy::after { right: -6px; }
-
-/* 网球装饰 */
-.tennis {
-  right: 28%;
-  bottom: 13%;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, #fff8, transparent 28%),
-    radial-gradient(circle at 50% 50%, #d6ef4a, #9cbc2a 70%);
-  box-shadow: 0 4px 8px rgba(60, 80, 20, 0.2);
-}
-
-.tennis::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: rgba(255, 255, 255, 0.75);
-  border-bottom-color: rgba(255, 255, 255, 0.75);
-  transform: rotate(25deg);
-}
-
-/* 拉绳玩具 */
-.rope {
-  left: 48%;
-  bottom: 16%;
-  width: 54px;
-  height: 16px;
-  transform: rotate(12deg);
-  background: repeating-linear-gradient(90deg, #e8d5b5 0 4px, #d4c09a 4px 8px) center / 100% 7px no-repeat;
-}
-
-.rope::before,
-.rope::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
-}
-
-.rope::before {
-  left: 0;
-  background: radial-gradient(circle at 35% 35%, #ff8a7a, #d45848);
-}
-
-.rope::after {
-  right: 0;
-  background: radial-gradient(circle at 35% 35%, #7ec8ff, #4a9ad4);
-}
-
-/* 软垫 */
-.cushion {
-  right: 8%;
-  bottom: 10%;
-  width: 72px;
-  height: 28px;
-  border-radius: 40% 40% 45% 45%;
-  background: linear-gradient(180deg, #f0b4a8, #d4786a);
-  box-shadow: 0 6px 10px rgba(120, 50, 40, 0.18);
-  transform: rotate(6deg);
-}
-
-.cushion::after {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  top: 30%;
-  height: 40%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-/* 小鸭吱吱玩具 */
-.squeaky {
-  left: 30%;
-  bottom: 16%;
-  width: 28px;
-  height: 24px;
-  background: #ffe566;
-  border-radius: 50% 50% 45% 45%;
-  transform: rotate(-8deg);
-  box-shadow: 0 3px 6px rgba(120, 90, 20, 0.18);
-}
-
-.squeaky::before {
-  content: "";
-  position: absolute;
-  right: -6px;
-  top: 8px;
-  width: 10px;
-  height: 8px;
-  background: #ffb84d;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-.squeaky::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  top: 7px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #4a3a20;
+.doghouse img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
 }
 
 .pet {
@@ -538,26 +331,48 @@ html, body {
   object-fit: contain;
   left: 0;
   top: 0;
-  z-index: 3;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 12px 16px rgba(40, 30, 20, 0.22));
-  will-change: left, top, transform;
+  z-index: 5;
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
+  filter: drop-shadow(0 10px 12px rgba(40, 30, 20, 0.22));
+  will-change: transform;
+  opacity: 1;
+  transition: none;
+  pointer-events: auto;
+  image-rendering: auto;
+}
+
+canvas.pet {
+  /* 画布自绘精灵，避免 img.src 换帧卡顿 */
+  object-fit: fill;
+}
+
+.pet-ghost {
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pet-ghost.show {
+}
+
+.pet.fading {
 }
 
 .pet.flip {
-  transform: translate(-50%, -50%) scaleX(-1);
+  /* 翻转在 canvas 内完成，避免和 translate3d 抢 transform */
 }
 
 .pet.happy { animation: bounce 0.55s ease; }
-.pet.jump { animation: hop 0.7s ease; }
+/* 跳跃升空由 JS 抛物线控制，避免与 CSS translate 叠加重浮 */
+.pet.jump { animation: none; }
 .pet.spin { animation: spinny 0.9s ease; }
 .pet.wiggle { animation: wiggle 0.6s ease; }
-.pet.sleeping { filter: drop-shadow(0 12px 16px rgba(40, 30, 20, 0.22)) brightness(0.92); }
+.pet.sleeping { filter: drop-shadow(0 12px 16px rgba(40, 30, 20, 0.22)) brightness(0.88); }
 
 @keyframes bounce {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  40% { transform: translate(-50%, calc(-50% - 14px)) scale(1.04, 0.96); }
-  70% { transform: translate(-50%, calc(-50% - 4px)) scale(0.98, 1.02); }
+  0%, 100% { transform: translate3d(var(--px, 0px), var(--py, 0px), 0) translate(-50%, -50%) scale(1); }
+  40% { transform: translate3d(var(--px, 0px), calc(var(--py, 0px) - 14px), 0) translate(-50%, -50%) scale(1.04, 0.96); }
+  70% { transform: translate3d(var(--px, 0px), calc(var(--py, 0px) - 4px), 0) translate(-50%, -50%) scale(0.98, 1.02); }
 }
 
 @keyframes hop {
@@ -709,46 +524,55 @@ html, body {
 }
 
 .dock {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 10px;
+  z-index: 12;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: var(--dock);
-  backdrop-filter: blur(14px);
-  border-radius: 24px;
-  padding: 10px;
-  box-shadow: 0 10px 30px rgba(40, 30, 20, 0.12);
-  z-index: 5;
+  gap: 4px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  touch-action: manipulation;
 }
 
 .dock button {
   border: 0;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.72);
   color: var(--ink);
-  border-radius: 16px;
-  padding: 10px 6px 8px;
+  border-radius: 10px;
+  padding: 3px 2px 2px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
-  font-size: 0.78rem;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.58rem;
   font-weight: 700;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  line-height: 1.1;
+  min-height: 28px;
+  box-shadow: 0 2px 8px rgba(40, 30, 20, 0.12);
 }
 
 .dock button .ico {
-  font-size: 1.25rem;
+  font-size: 0.85rem;
   line-height: 1;
 }
 
 .dock button:active {
   transform: scale(0.96);
-  background: #f6eee6;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .hint {
-  margin: 2px 4px 0;
+  margin: 4px 4px 0;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--muted);
 }
 

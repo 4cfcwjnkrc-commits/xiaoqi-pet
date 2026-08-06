@@ -186,7 +186,13 @@ def pick_indices(n: int, k: int) -> list[int]:
     return sorted(set(int(i) for i in np.linspace(0, n - 1, num=k)))
 
 
-def generate(video: Path, frame_count: int = 12, flip: bool = False) -> Path:
+def generate(
+    video: Path,
+    frame_count: int = 12,
+    flip: bool = False,
+    only: str | None = None,
+    scrub: bool = True,
+) -> Path:
     CUSTOM.mkdir(parents=True, exist_ok=True)
     print(f"读取视频: {video}")
     raw_frames = extract_bgr_frames(video, frame_count)
@@ -196,7 +202,8 @@ def generate(video: Path, frame_count: int = 12, flip: bool = False) -> Path:
     for i, fr in enumerate(raw_frames):
         print(f"  抠图 {i + 1}/{len(raw_frames)}…")
         cut = soft_edge(remove_background(fr))
-        cut = scrub_props(cut)
+        if scrub:
+            cut = scrub_props(cut)
         cut = fit_square(cut)
         if flip:
             cut = cut.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -218,35 +225,48 @@ def generate(video: Path, frame_count: int = 12, flip: bool = False) -> Path:
     if len(ordered) < 2:
         ordered = cutouts
 
-    walk_idx = pick_indices(len(ordered), 4)
-    walk = [ordered[i] for i in walk_idx]
-    idle_idx = pick_indices(len(ordered), min(4, len(ordered)))
-    idle = [ordered[i] for i in idle_idx]
-    while len(idle) < 4:
-        idle.append(idle[len(idle) % max(1, len(idle))])
+    actions = {only} if only else {"walk", "idle", "happy"}
 
-    for i, im in enumerate(walk):
-        im.save(CUSTOM / f"walk_{i}.png")
-        blink_frame(im).save(CUSTOM / f"walk_blink_{i}.png")
+    if "walk" in actions:
+        walk_idx = pick_indices(len(ordered), 4)
+        walk = [ordered[i] for i in walk_idx]
+        for i, im in enumerate(walk):
+            im.save(CUSTOM / f"walk_{i}.png")
+            blink_frame(im).save(CUSTOM / f"walk_blink_{i}.png")
+    else:
+        walk = []
+        for i in range(4):
+            p = CUSTOM / f"walk_{i}.png"
+            if p.exists():
+                walk.append(Image.open(p).convert("RGBA"))
 
-    for i, im in enumerate(idle[:4]):
-        im.save(CUSTOM / f"idle_{i}.png")
-        blink_frame(im).save(CUSTOM / f"idle_blink_{i}.png")
+    if "idle" in actions:
+        idle_idx = pick_indices(len(ordered), min(4, len(ordered)))
+        idle = [ordered[i] for i in idle_idx]
+        while len(idle) < 4:
+            idle.append(idle[len(idle) % max(1, len(idle))])
+        for i, im in enumerate(idle[:4]):
+            im.save(CUSTOM / f"idle_{i}.png")
+            blink_frame(im).save(CUSTOM / f"idle_blink_{i}.png")
 
-    happy = happy_frame(walk[min(1, len(walk) - 1)])
-    for i in range(4):
-        # 轻微上下，保留视频真实外形
-        bob = Image.new("RGBA", happy.size, (0, 0, 0, 0))
-        bob.paste(happy, (0, -2 * (i % 2)), happy)
-        bob.save(CUSTOM / f"happy_{i}.png")
+    if "happy" in actions:
+        src_happy = walk[min(1, len(walk) - 1)] if walk else ordered[len(ordered) // 2]
+        happy = happy_frame(src_happy)
+        for i in range(4):
+            # 轻微上下，保留视频真实外形
+            bob = Image.new("RGBA", happy.size, (0, 0, 0, 0))
+            bob.paste(happy, (0, -2 * (i % 2)), happy)
+            bob.save(CUSTOM / f"happy_{i}.png")
 
-    preview = walk[0]
-    preview.save(CUSTOM / "preview.png")
-    qa = Image.new("RGBA", preview.size, (40, 180, 90, 255))
-    qa.alpha_composite(preview)
+    preview_src = ordered[0]
+    if walk:
+        preview_src = walk[0]
+    preview_src.save(CUSTOM / "preview.png")
+    qa = Image.new("RGBA", preview_src.size, (40, 180, 90, 255))
+    qa.alpha_composite(preview_src)
     qa.convert("RGB").save(CUSTOM / "_check_preview.jpg", quality=92)
 
-    print(f"完成: 已写入走路/踱步/开心帧 → {CUSTOM}")
+    print(f"完成: 已写入 {', '.join(sorted(actions))} → {CUSTOM}")
     print("提示: 若朝向反了，加 --flip 再跑一次；然后重启宠物或托盘「重新加载素材」。")
     return CUSTOM
 
@@ -256,6 +276,16 @@ def main() -> None:
     ap.add_argument("video", nargs="?", help="视频路径 mp4/mov/webm")
     ap.add_argument("--frames", type=int, default=12, help="抽取帧数（默认 12）")
     ap.add_argument("--flip", action="store_true", help="水平镜像（让角色朝右）")
+    ap.add_argument(
+        "--only",
+        choices=("walk", "idle", "happy"),
+        help="只更新某一类动作（例如挠头视频用 idle）",
+    )
+    ap.add_argument(
+        "--no-scrub",
+        action="store_true",
+        help="跳过激进去杂（3D/灰色卷毛视频建议开启）",
+    )
     args = ap.parse_args()
     if not args.video:
         print("用法: python make_pet_from_video.py 你的视频.mp4")
@@ -264,7 +294,13 @@ def main() -> None:
     if not src.exists():
         print(f"找不到: {src}")
         sys.exit(1)
-    generate(src, frame_count=max(4, args.frames), flip=args.flip)
+    generate(
+        src,
+        frame_count=max(4, args.frames),
+        flip=args.flip,
+        only=args.only,
+        scrub=not args.no_scrub,
+    )
 
 
 if __name__ == "__main__":
