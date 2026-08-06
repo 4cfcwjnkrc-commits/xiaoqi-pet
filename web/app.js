@@ -15,8 +15,8 @@
   const titleEl = $("#title");
   const SAVE_KEY = "xiaoqi-pet-v1";
 
-  const SV = (window.__SPRITE_V || "45");
-  const AUDIO_V = "45";
+  const SV = (window.__SPRITE_V || "46");
+  const AUDIO_V = "46";
   const SOUND_KEY = "xiaoqi-sound-on";
 
   /** 背景音乐 + 用户提供的小狗叫声（maltese / small_dog） */
@@ -1507,7 +1507,7 @@
   requestAnimationFrame(tick);
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=45", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=46", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => {});
   }
