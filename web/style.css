@@ -303,6 +303,234 @@ html, body {
   to { opacity: 0.9; transform: translate(2%, -2%); }
 }
 
+.deco {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 狗窝 */
+.doghouse {
+  left: 6%;
+  bottom: 14%;
+  width: 118px;
+  height: 108px;
+}
+
+.dh-roof {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 42px;
+  background: linear-gradient(180deg, #c45c4a, #a8483a);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.08));
+}
+
+.dh-body {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 34px;
+  bottom: 0;
+  background: linear-gradient(180deg, #e8c9a0, #d4b084);
+  border-radius: 4px 4px 8px 8px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25), 0 8px 14px rgba(60, 40, 20, 0.15);
+}
+
+.dh-door {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 42px;
+  height: 48px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 30%, #5a4638 0 58%, #4a382e 70%);
+  border-radius: 22px 22px 6px 6px;
+  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.dh-sign {
+  position: absolute;
+  right: 22px;
+  top: 48px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f0e4d0;
+  color: #a8483a;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* 食盆 */
+.bowl {
+  left: 38%;
+  bottom: 11%;
+  width: 42px;
+  height: 18px;
+  background: linear-gradient(180deg, #f2f2f2, #d8d8d8);
+  border-radius: 40% 40% 50% 50%;
+  box-shadow: 0 4px 0 #bdbdbd, 0 8px 12px rgba(0, 0, 0, 0.1);
+}
+
+.bowl::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 3px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c4a574;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* 骨头玩具 */
+.bone-toy {
+  right: 16%;
+  bottom: 18%;
+  width: 44px;
+  height: 14px;
+  background: #f4e8d0;
+  border-radius: 8px;
+  transform: rotate(-18deg);
+  box-shadow: 0 3px 6px rgba(80, 50, 20, 0.15);
+}
+
+.bone-toy::before,
+.bone-toy::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #f4e8d0;
+  box-shadow: 0 12px 0 #f4e8d0;
+}
+
+.bone-toy::before { left: -6px; }
+.bone-toy::after { right: -6px; }
+
+/* 网球装饰 */
+.tennis {
+  right: 28%;
+  bottom: 13%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #fff8, transparent 28%),
+    radial-gradient(circle at 50% 50%, #d6ef4a, #9cbc2a 70%);
+  box-shadow: 0 4px 8px rgba(60, 80, 20, 0.2);
+}
+
+.tennis::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.75);
+  border-bottom-color: rgba(255, 255, 255, 0.75);
+  transform: rotate(25deg);
+}
+
+/* 拉绳玩具 */
+.rope {
+  left: 48%;
+  bottom: 16%;
+  width: 54px;
+  height: 16px;
+  transform: rotate(12deg);
+  background: repeating-linear-gradient(90deg, #e8d5b5 0 4px, #d4c09a 4px 8px) center / 100% 7px no-repeat;
+}
+
+.rope::before,
+.rope::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.rope::before {
+  left: 0;
+  background: radial-gradient(circle at 35% 35%, #ff8a7a, #d45848);
+}
+
+.rope::after {
+  right: 0;
+  background: radial-gradient(circle at 35% 35%, #7ec8ff, #4a9ad4);
+}
+
+/* 软垫 */
+.cushion {
+  right: 8%;
+  bottom: 10%;
+  width: 72px;
+  height: 28px;
+  border-radius: 40% 40% 45% 45%;
+  background: linear-gradient(180deg, #f0b4a8, #d4786a);
+  box-shadow: 0 6px 10px rgba(120, 50, 40, 0.18);
+  transform: rotate(6deg);
+}
+
+.cushion::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 30%;
+  height: 40%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* 小鸭吱吱玩具 */
+.squeaky {
+  left: 30%;
+  bottom: 16%;
+  width: 28px;
+  height: 24px;
+  background: #ffe566;
+  border-radius: 50% 50% 45% 45%;
+  transform: rotate(-8deg);
+  box-shadow: 0 3px 6px rgba(120, 90, 20, 0.18);
+}
+
+.squeaky::before {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 8px;
+  width: 10px;
+  height: 8px;
+  background: #ffb84d;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.squeaky::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #4a3a20;
+}
+
 .pet {
   position: absolute;
   width: min(34vw, 140px);
