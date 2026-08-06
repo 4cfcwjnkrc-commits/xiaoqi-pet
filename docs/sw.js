@@ -1,4 +1,4 @@
-const CACHE = "pet-web-v44";
+const CACHE = "pet-web-v45";
 const ASSETS = [
   "./",
   "./index.html",
