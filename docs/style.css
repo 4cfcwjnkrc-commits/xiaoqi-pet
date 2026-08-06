@@ -166,12 +166,12 @@ html, body {
     0 8px 20px rgba(40, 30, 20, 0.1);
 }
 
-/* 手机压缩背景：解码更小，减少掉帧 */
+/* 房间背景（使用已在 Pages 上的文件名，避免 404/500） */
 .room-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url("decor/room_bg_m.jpg?v=47") center / cover no-repeat;
+  background: url("decor/room_bg_8.jpg?v=48") center / cover no-repeat;
   pointer-events: none;
 }
 

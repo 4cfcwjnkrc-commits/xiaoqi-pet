@@ -1,5 +1,5 @@
-const CACHE = "pet-web-v47";
-// 安装只预缓存核心与常用帧；大 WAV / 全精灵不阻塞 SW 安装
+const CACHE = "pet-web-v48";
+// 安装只预缓存核心与常用帧；失败不阻断
 const CORE = [
   "./",
   "./index.html",
@@ -9,7 +9,7 @@ const CORE = [
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./decor/room_bg_m.jpg",
+  "./decor/room_bg_8.jpg",
   "./sprites/idle_0.png",
   "./sprites/idle_1.png",
   "./sprites/idle_2.png",

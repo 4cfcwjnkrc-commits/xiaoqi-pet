@@ -15,8 +15,8 @@
   const titleEl = $("#title");
   const SAVE_KEY = "xiaoqi-pet-v1";
 
-  const SV = (window.__SPRITE_V || "47");
-  const AUDIO_V = "47";
+  const SV = (window.__SPRITE_V || "48");
+  const AUDIO_V = "48";
   const SOUND_KEY = "xiaoqi-sound-on";
 
   /** 背景音乐 + 用户提供的小狗叫声（maltese / small_dog） */
@@ -1315,8 +1315,10 @@
   window.addEventListener("pointerdown", unlockOnce, { once: true });
   window.addEventListener("keydown", unlockOnce, { once: true });
 
-  $("#rps-close").addEventListener("click", closeRps);
-  $("#rps-again").addEventListener("click", resetRpsRoundUI);
+  const rpsClose = $("#rps-close");
+  const rpsAgain = $("#rps-again");
+  if (rpsClose) rpsClose.addEventListener("click", closeRps);
+  if (rpsAgain) rpsAgain.addEventListener("click", resetRpsRoundUI);
   document.querySelectorAll("[data-rps]").forEach((btn) => {
     btn.addEventListener("click", () => playRps(btn.dataset.rps));
   });
@@ -1537,7 +1539,7 @@
   startLoop();
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=47", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=48", { updateViaCache: "none" })
       .then((reg) => reg.update())
       .catch(() => {});
   }
