@@ -6,9 +6,9 @@
 
 见 [web/README.md](web/README.md)。
 
-**公网访问（GitHub Pages）**：任意手机打开：
+**主链接：** https://4cfcwjnkrc-commits.github.io/xiaoqi-pet/
 
-https://4cfcwjnkrc-commits.github.io/xiaoqi-pet/
+**备用（国内更稳）：** https://cdn.jsdelivr.net/gh/4cfcwjnkrc-commits/xiaoqi-pet@gh-pages/index.html
 
 本机预览：
 
@@ -19,12 +19,19 @@ python -m http.server 8765
 
 同一 WiFi 时也可：`http://电脑IP:8765`，Safari「添加到主屏幕」。
 
+更新线上页：改 `web/` 后执行 `python sync_pages.py --publish`（Pages 分支为 `gh-pages`）。
+
 ## 快速开始
 
 ```bash
 pip install -r requirements.txt
-python desktop_pet.py
+# 推荐（含 BGM / 狗叫）：
+启动宠物.bat
+# 或
+python pygame_pet.py
 ```
+
+备选旧版 Tk 窗口：`python desktop_pet.py`。
 
 首次运行会自动生成默认卡通狗素材到 `assets/default/`。
 
