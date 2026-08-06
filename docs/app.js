@@ -6,7 +6,9 @@
   const ballEl = $("#ball");
   const treatEl = $("#treat");
   const rpsEl = $("#rps");
-  const meters = $("#meters");
+  const needChip = $("#need-chip");
+  const titleEl = $("#title");
+  const SAVE_KEY = "xiaoqi-pet-v1";
 
   const frames = {
     idle: ["sprites/idle_0.png", "sprites/idle_1.png", "sprites/idle_2.png", "sprites/idle_3.png"],
@@ -34,16 +36,29 @@
     treat: ["真香！✧", "好吃！(≧∇≦)", "还要～♡", "零食仙人！"],
     ball: ["球！球！(≧ω≦)", "我追！＼(^o^)／", "接到了！♡", "冲鸭！"],
     jump: ["蹦蹦！(^O^)/", "耶！＼(≧▽≦)／", "跳跳～♡", "弹弹弹～"],
+    idle: ["发呆中…(・ω・)", "今天天气不错♡", "主人～", "想吃小饼干…", "哼哼～"],
+    hunger: ["想吃零食…(´；ω；`)", "肚子咕咕叫", "喂我嘛～♡", "好饿…"],
+    bored: ["陪我玩嘛 (≧ω≦)", "好无聊…", "扔球球！♡", "理理我～"],
+    tired: ["好困…(。-ω-)", "哈欠～", "想睡觉…zzz", "眼皮好重"],
+    wake: ["醒啦 (≧▽≦)", "哈欠～又见面了", "小七上线！♡"],
     rpsWin: ["你赢啦！小七认输～(>_<)", "好厉害！再来嘛♡", "被你看穿了…(汗)"],
     rpsLose: ["小七赢啦！嘿嘿 (≧▽≦)", "这局我厉害吧♡", "再试一次嘛～"],
     rpsDraw: ["平手！心有灵犀♡", "一样诶，再来 (≧ω≦)", "默契满分✧"],
   };
 
-  const EMOTE = ["♡", "✧", "♪", "★", "✿", "(≧▽≦)", "ʕ•ᴥ•ʔ", "✨", "💕", "🌸"];
+  const EMOTE = ["♡", "✧", "♪", "★", "✿", "(≧▽≦)", "✨", "💕", "🌸"];
+  const TITLES = [
+    [0, "新朋友"],
+    [8, "小伙伴"],
+    [20, "好朋友"],
+    [40, "亲密搭档"],
+    [70, "家人♡"],
+    [120, "灵魂搭子"],
+  ];
 
   const state = {
     x: 0.5,
-    y: 0.62,
+    y: 0.68,
     facing: 1,
     hunger: 78,
     fun: 72,
@@ -59,12 +74,82 @@
     fetchScore: 0,
     fetchGoal: 5,
     treatLeft: 0,
+    treatCaught: 0,
     rpsScore: { you: 0, pet: 0, draw: 0 },
     rpsBusy: false,
+    walkTarget: null,
+    idleCd: 2.5,
+    needCd: 6,
+    saveCd: 0,
+    sleeping: false,
   };
 
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      ["hunger", "fun", "energy", "affection", "x", "y"].forEach((k) => {
+        if (typeof data[k] === "number") state[k] = data[k];
+      });
+      if (data.rpsScore) state.rpsScore = { ...state.rpsScore, ...data.rpsScore };
+      if (typeof data.facing === "number") state.facing = data.facing;
+    } catch (_) {}
+  }
+
+  function saveNow() {
+    const payload = {
+      hunger: state.hunger,
+      fun: state.fun,
+      energy: state.energy,
+      affection: state.affection,
+      x: state.x,
+      y: state.y,
+      facing: state.facing,
+      rpsScore: state.rpsScore,
+      t: Date.now(),
+    };
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function affectionTitle() {
+    let title = TITLES[0][1];
+    for (const [n, t] of TITLES) {
+      if (state.affection >= n) title = t;
+    }
+    return title;
+  }
+
+  function updateHud() {
+    $("#m-hunger").style.setProperty("--v", `${state.hunger}%`);
+    $("#m-fun").style.setProperty("--v", `${state.fun}%`);
+    $("#m-energy").style.setProperty("--v", `${state.energy}%`);
+    $("#m-aff").textContent = String(state.affection | 0);
+    titleEl.textContent = affectionTitle();
+    $("#m-hunger").parentElement.classList.toggle("low", state.hunger < 28);
+    $("#m-fun").parentElement.classList.toggle("low", state.fun < 28);
+    $("#m-energy").parentElement.classList.toggle("low", state.energy < 28);
+
+    let need = "";
+    if (state.hunger < 28) need = "饿饿…想吃饭";
+    else if (state.energy < 28) need = "困困…想休息";
+    else if (state.fun < 28) need = "无聊…陪我玩";
+    if (need) {
+      needChip.textContent = need;
+      needChip.classList.remove("hidden");
+    } else {
+      needChip.classList.add("hidden");
+    }
   }
 
   function say(text, ms = 1800) {
@@ -111,54 +196,68 @@
   function setAnim(name) {
     petEl.classList.remove("happy", "jump", "spin", "wiggle");
     if (name) {
-      // reflow to restart animation
       void petEl.offsetWidth;
       petEl.classList.add(name);
     }
   }
 
-  function pick(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+  function busy() {
+    return (
+      state.drag ||
+      state.mode === "ball" ||
+      state.mode === "treat" ||
+      state.rpsBusy ||
+      !rpsEl.classList.contains("hidden")
+    );
   }
 
-  function updateMeters() {
-    $("#m-hunger").style.setProperty("--v", `${state.hunger}%`);
-    $("#m-fun").style.setProperty("--v", `${state.fun}%`);
-    $("#m-energy").style.setProperty("--v", `${state.energy}%`);
-  }
-
-  function showMood() {
-    meters.classList.toggle("show");
-    updateMeters();
-    say(`饱 ${state.hunger | 0} · 玩 ${state.fun | 0} · 精神 ${state.energy | 0}（亲密度 ${state.affection}）`, 2400);
+  function wakeIfNeeded() {
+    if (!state.sleeping) return false;
+    state.sleeping = false;
+    petEl.classList.remove("sleeping");
+    state.energy = clamp(state.energy + 18, 0, 100);
+    say(pick(lines.wake));
+    return true;
   }
 
   function onPet() {
+    wakeIfNeeded();
     state.affection += 1;
     state.fun = clamp(state.fun + 6, 0, 100);
     setAnim(Math.random() < 0.4 ? "wiggle" : "happy");
     say(pick(lines.pet));
+    updateHud();
+    saveNow();
   }
 
   function onFeed() {
+    wakeIfNeeded();
     state.hunger = clamp(state.hunger + 28, 0, 100);
     state.affection += 2;
     setAnim("happy");
     say(pick(lines.feed));
+    updateHud();
+    saveNow();
   }
 
   function onJump() {
+    wakeIfNeeded();
     state.fun = clamp(state.fun + 8, 0, 100);
+    state.energy = clamp(state.energy - 3, 0, 100);
     setAnim("jump");
     say(pick(lines.jump));
+    updateHud();
+    saveNow();
   }
 
   function spawnBall() {
+    wakeIfNeeded();
     state.mode = "ball";
+    state.walkTarget = null;
     state.fetchScore = 0;
     state.ball = {
       x: clamp(state.x + (Math.random() > 0.5 ? 0.22 : -0.22), 0.12, 0.88),
-      y: clamp(state.y - 0.18, 0.15, 0.75),
+      y: clamp(state.y - 0.18, 0.38, 0.78),
     };
     ballEl.classList.remove("hidden");
     placeBall();
@@ -173,13 +272,15 @@
   }
 
   function tossBall() {
-    state.ball.x = clamp(Math.random() * 0.8 + 0.1, 0.1, 0.9);
-    state.ball.y = clamp(Math.random() * 0.55 + 0.15, 0.12, 0.78);
+    state.ball.x = clamp(Math.random() * 0.76 + 0.12, 0.12, 0.88);
+    state.ball.y = clamp(Math.random() * 0.35 + 0.42, 0.4, 0.82);
     placeBall();
   }
 
   function startTreats() {
+    wakeIfNeeded();
     state.mode = "treat";
+    state.walkTarget = null;
     state.treatLeft = 5;
     state.treatCaught = 0;
     dropTreat();
@@ -191,8 +292,8 @@
     const kind = pick(kinds);
     state.treat = {
       x: clamp(state.x + (Math.random() - 0.5) * 0.4, 0.12, 0.88),
-      y: 0.08,
-      vy: 0.22 + Math.random() * 0.12,
+      y: 0.12,
+      vy: 0.2 + Math.random() * 0.1,
       kind,
     };
     treatEl.className = `treat ${kind}`;
@@ -230,6 +331,7 @@
   }
 
   function openRps() {
+    wakeIfNeeded();
     rpsEl.classList.remove("hidden");
     resetRpsRoundUI();
     syncRpsScore();
@@ -239,6 +341,11 @@
   function closeRps() {
     rpsEl.classList.add("hidden");
     state.rpsBusy = false;
+    saveNow();
+  }
+
+  function wait(ms) {
+    return new Promise((r) => setTimeout(r, ms));
   }
 
   async function playRps(player) {
@@ -269,10 +376,8 @@
     petHand.classList.remove("shake");
     petHand.textContent = HAND[pet];
 
-    let result = "draw";
     let msg;
     if (player === pet) {
-      result = "draw";
       state.rpsScore.draw += 1;
       state.fun = clamp(state.fun + 4, 0, 100);
       setAnim("wiggle");
@@ -280,7 +385,6 @@
       youHand.classList.add("win");
       petHand.classList.add("win");
     } else if (beats[player] === pet) {
-      result = "you";
       state.rpsScore.you += 1;
       state.affection += 2;
       state.fun = clamp(state.fun + 12, 0, 100);
@@ -289,7 +393,6 @@
       youHand.classList.add("win");
       petHand.classList.add("lose");
     } else {
-      result = "pet";
       state.rpsScore.pet += 1;
       state.fun = clamp(state.fun + 6, 0, 100);
       setAnim("wiggle");
@@ -304,10 +407,87 @@
     $("#rps-choices").classList.add("hidden");
     $("#rps-actions").classList.remove("hidden");
     state.rpsBusy = false;
+    updateHud();
+    saveNow();
   }
 
-  function wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+  function pickWalkTarget() {
+    state.walkTarget = {
+      x: 0.18 + Math.random() * 0.64,
+      y: 0.55 + Math.random() * 0.28,
+    };
+  }
+
+  function autonomy(dt) {
+    if (busy()) return;
+
+    if (state.energy < 18 && !state.sleeping) {
+      state.sleeping = true;
+      state.walkTarget = null;
+      petEl.classList.add("sleeping");
+      say(pick(lines.tired), 2200);
+      return;
+    }
+
+    if (state.sleeping) {
+      state.energy = clamp(state.energy + 6 * dt, 0, 100);
+      if (state.energy > 55) {
+        state.sleeping = false;
+        petEl.classList.remove("sleeping");
+        say(pick(lines.wake));
+      }
+      return;
+    }
+
+    state.idleCd -= dt;
+    state.needCd -= dt;
+
+    if (state.needCd <= 0) {
+      state.needCd = 10 + Math.random() * 8;
+      if (state.hunger < 30) say(pick(lines.hunger), 2000);
+      else if (state.fun < 30) say(pick(lines.bored), 2000);
+      else if (state.energy < 35) say(pick(lines.tired), 2000);
+      else if (Math.random() < 0.45) say(pick(lines.idle), 1600);
+    }
+
+    if (state.idleCd <= 0) {
+      state.idleCd = 3.5 + Math.random() * 4;
+      const roll = Math.random();
+      if (roll < 0.55) pickWalkTarget();
+      else if (roll < 0.75) {
+        setAnim("wiggle");
+        if (Math.random() < 0.5) say(pick(lines.idle), 1400);
+      } else if (roll < 0.9) {
+        setAnim("jump");
+      } else {
+        state.x = clamp(state.x + (0.5 - state.x) * 0.35, 0.2, 0.8);
+        state.y = clamp(state.y + (0.72 - state.y) * 0.35, 0.55, 0.85);
+        placePet();
+        say("主人～过来嘛♡", 1600);
+      }
+    }
+
+    if (state.walkTarget) {
+      const dx = state.walkTarget.x - state.x;
+      const dy = state.walkTarget.y - state.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const sp = 0.22 * dt;
+      state.x += (dx / dist) * sp;
+      state.y += (dy / dist) * sp;
+      state.facing = dx >= 0 ? 1 : -1;
+      placePet();
+      if (dist < 0.03) state.walkTarget = null;
+    }
+  }
+
+  function showMood() {
+    const pressed = $("#btn-mood").getAttribute("aria-pressed") === "true";
+    $("#btn-mood").setAttribute("aria-pressed", String(!pressed));
+    updateHud();
+    say(
+      `饱 ${state.hunger | 0} · 玩 ${state.fun | 0} · 精神 ${state.energy | 0} · ${affectionTitle()}（♡${state.affection}）`,
+      2600
+    );
   }
 
   // Touch drag pet
@@ -321,6 +501,8 @@
       t: performance.now(),
       moved: false,
     };
+    state.walkTarget = null;
+    wakeIfNeeded();
   });
 
   petEl.addEventListener("pointermove", (e) => {
@@ -331,8 +513,8 @@
     if (Math.hypot(nx - state.x, ny - state.y) > 0.01) state.drag.moved = true;
     if (nx > state.x + 0.01) state.facing = 1;
     if (nx < state.x - 0.01) state.facing = -1;
-    state.x = clamp(nx, 0.08, 0.92);
-    state.y = clamp(ny, 0.12, 0.88);
+    state.x = clamp(nx, 0.1, 0.9);
+    state.y = clamp(ny, 0.28, 0.88);
     placePet();
   });
 
@@ -344,14 +526,14 @@
     if (!moved && held < 450) onPet();
     else if (!moved && held >= 450) {
       setAnim("wiggle");
-      say("蹭蹭～");
+      say("蹭蹭～(*´∀`*)");
       state.fun = clamp(state.fun + 8, 0, 100);
+      state.affection += 1;
+      updateHud();
+      saveNow();
+    } else {
+      saveNow();
     }
-  });
-
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.target === petEl) return;
-    // tap empty stage: if ball mode, toss toward point? skip
   });
 
   document.querySelectorAll(".dock [data-act]").forEach((btn) => {
@@ -379,25 +561,35 @@
     last = now;
 
     state.animT += dt;
-    state.hunger = clamp(state.hunger - 0.35 * dt, 0, 100);
-    state.fun = clamp(state.fun - 0.5 * dt, 0, 100);
-    state.energy = clamp(state.energy - 0.25 * dt, 0, 100);
-    if (meters.classList.contains("show")) updateMeters();
+    if (!state.sleeping) {
+      state.hunger = clamp(state.hunger - 0.32 * dt, 0, 100);
+      state.fun = clamp(state.fun - 0.42 * dt, 0, 100);
+      state.energy = clamp(state.energy - 0.22 * dt, 0, 100);
+    }
+
+    state.saveCd -= dt;
+    if (state.saveCd <= 0) {
+      state.saveCd = 4;
+      saveNow();
+      updateHud();
+    }
 
     if (state.bubbleT > 0) {
       state.bubbleT -= dt;
       if (state.bubbleT <= 0) bubble.classList.add("hidden");
     }
 
-    // sprite frame
-    const list = state.mode === "ball" || state.mode === "treat" || state.drag ? frames.walk : frames.idle;
-    if (state.animT > 0.18) {
+    const walking =
+      !!state.walkTarget || state.mode === "ball" || state.mode === "treat" || !!state.drag;
+    const list = walking && !state.sleeping ? frames.walk : frames.idle;
+    if (state.animT > (walking ? 0.14 : 0.22)) {
       state.animT = 0;
       state.frame = (state.frame + 1) % list.length;
-      petEl.src = list[state.frame];
+      petEl.src = state.sleeping ? frames.idle[0] : list[state.frame];
     }
 
-    // chase ball
+    autonomy(dt);
+
     if (state.mode === "ball" && state.ball) {
       const dx = state.ball.x - state.x;
       const dy = state.ball.y - state.y;
@@ -418,6 +610,8 @@
           ballEl.classList.add("hidden");
           setAnim("spin");
           say(`真棒！${state.fetchGoal} 个全接到！`, 2200);
+          updateHud();
+          saveNow();
         } else {
           say(`${state.fetchScore}/${state.fetchGoal}！`, 1000);
           tossBall();
@@ -425,7 +619,6 @@
       }
     }
 
-    // treat fall + chase
     if (state.mode === "treat" && state.treat) {
       state.treat.y += state.treat.vy * dt;
       const dx = state.treat.x - state.x;
@@ -437,7 +630,7 @@
       placePet();
       placeTreat();
       if (dist < 0.08) {
-        state.treatCaught = (state.treatCaught || 0) + 1;
+        state.treatCaught += 1;
         state.hunger = clamp(state.hunger + 12, 0, 100);
         state.affection += 1;
         say(pick(lines.treat), 900);
@@ -449,8 +642,10 @@
         else {
           state.mode = "idle";
           say(`吃到 ${state.treatCaught} 个！好饱～`, 2000);
+          updateHud();
+          saveNow();
         }
-      } else if (state.treat.y > 0.92) {
+      } else if (state.treat.y > 0.9) {
         state.treatLeft -= 1;
         state.treat = null;
         treatEl.classList.add("hidden");
@@ -458,6 +653,7 @@
         else {
           state.mode = "idle";
           say(`吃到 ${state.treatCaught || 0} 个！`, 1800);
+          saveNow();
         }
       }
     }
@@ -465,14 +661,28 @@
     requestAnimationFrame(tick);
   }
 
-  // init
+  loadSave();
   petEl.src = frames.idle[0];
   placePet();
-  say(`我是${NAME}～点我摸摸，下面可以玩`, 2400);
+  updateHud();
+  const hour = new Date().getHours();
+  const hello =
+    hour < 6
+      ? `夜深了，我是${NAME}～轻声陪你`
+      : hour < 11
+        ? `早上好，我是${NAME}♡`
+        : hour < 18
+          ? `我是${NAME}～点我摸摸，下面可以玩`
+          : `晚上好，我是${NAME}～`;
+  say(hello, 2400);
+
   window.addEventListener("resize", () => {
     placePet();
     placeBall();
     placeTreat();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveNow();
   });
   requestAnimationFrame(tick);
 

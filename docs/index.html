@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="小七" />
-  <meta name="theme-color" content="#e8f0ea" />
+  <meta name="theme-color" content="#dce8df" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>小七</title>
@@ -15,21 +15,38 @@
 <body>
   <div id="app">
     <header class="top">
-      <div class="brand">小七</div>
-      <button id="btn-mood" class="chip" type="button">心情</button>
+      <div class="identity">
+        <div class="brand">小七</div>
+        <div id="title" class="title">新朋友</div>
+      </div>
+      <button id="btn-mood" class="chip" type="button" aria-pressed="false">心情</button>
     </header>
 
-    <div id="meters" class="meters" aria-hidden="true">
-      <div><span>饱</span><i id="m-hunger"></i></div>
-      <div><span>玩</span><i id="m-fun"></i></div>
-      <div><span>精神</span><i id="m-energy"></i></div>
+    <div id="status" class="status" aria-label="状态">
+      <div class="stat"><span>饱</span><i id="m-hunger"></i></div>
+      <div class="stat"><span>玩</span><i id="m-fun"></i></div>
+      <div class="stat"><span>精神</span><i id="m-energy"></i></div>
+      <div class="aff">♡ <b id="m-aff">0</b></div>
     </div>
 
     <div id="stage" class="stage">
+      <div class="room-wall" aria-hidden="true"></div>
+      <div class="room-window" aria-hidden="true">
+        <div class="pane"></div>
+        <div class="pane"></div>
+        <div class="sill"></div>
+      </div>
+      <div class="room-shelf" aria-hidden="true"></div>
+      <div class="room-plant" aria-hidden="true"></div>
+      <div class="room-floor" aria-hidden="true"></div>
+      <div class="room-rug" aria-hidden="true"></div>
+      <div class="room-glow" aria-hidden="true"></div>
+
       <div id="bubble" class="bubble hidden"></div>
       <img id="pet" class="pet" alt="小七" draggable="false" />
       <div id="ball" class="ball hidden"></div>
       <div id="treat" class="treat hidden"></div>
+      <div id="need-chip" class="need-chip hidden"></div>
     </div>
 
     <div id="rps" class="rps-overlay hidden">
@@ -78,16 +95,16 @@
       </div>
     </div>
 
-    <nav class="dock">
-      <button type="button" data-act="pet">摸摸</button>
-      <button type="button" data-act="feed">喂食</button>
-      <button type="button" data-act="treat">零食</button>
-      <button type="button" data-act="ball">追球</button>
-      <button type="button" data-act="rps">猜拳</button>
-      <button type="button" data-act="jump">蹦跳</button>
+    <nav class="dock" aria-label="操作">
+      <button type="button" data-act="pet"><span class="ico">🐾</span><span>摸摸</span></button>
+      <button type="button" data-act="feed"><span class="ico">🥣</span><span>喂食</span></button>
+      <button type="button" data-act="treat"><span class="ico">🍪</span><span>零食</span></button>
+      <button type="button" data-act="ball"><span class="ico">🎾</span><span>追球</span></button>
+      <button type="button" data-act="rps"><span class="ico">✊</span><span>猜拳</span></button>
+      <button type="button" data-act="jump"><span class="ico">✨</span><span>蹦跳</span></button>
     </nav>
 
-    <p class="hint">拖小七可移动 · Safari 分享 → 添加到主屏幕</p>
+    <p class="hint">拖小七可移动 · 闲着会自己走走 · Safari 可加到主屏幕</p>
   </div>
   <script src="app.js"></script>
 </body>
