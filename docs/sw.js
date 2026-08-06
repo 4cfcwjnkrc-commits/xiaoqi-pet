@@ -1,4 +1,4 @@
-const CACHE = "pet-web-v49";
+const CACHE = "pet-web-v50";
 // 安装只预缓存核心与常用帧；失败不阻断
 const CORE = [
   "./",

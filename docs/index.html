@@ -5,104 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="小七" />
+  <meta name="apple-mobile-web-app-title" content="??" />
   <meta name="theme-color" content="#dce8df" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <title>小七</title>
-  <link rel="stylesheet" href="style.css?v=49" />
+  <title>??</title>
+  <link rel="stylesheet" href="style.css?v=50" />
   <script>
-    window.__SPRITE_V = "49";
+    window.__SPRITE_V = "50";
   </script>
 </head>
 <body>
   <div id="app">
-    <header class="top">
-      <div class="identity">
-        <div class="brand">小七</div>
-        <div id="title" class="title">新朋友</div>
-      </div>
-      <div class="top-actions">
-        <button id="btn-mood" class="chip" type="button" aria-pressed="false">心情</button>
-        <button id="btn-sound" class="chip" type="button" aria-pressed="true" title="背景音乐与叫声">🔊</button>
-      </div>
-    </header>
-
-    <div id="status" class="status" aria-label="状态">
-      <div class="stat"><span>饱</span><i id="m-hunger"></i></div>
-      <div class="stat"><span>玩</span><i id="m-fun"></i></div>
-      <div class="stat"><span>精神</span><i id="m-energy"></i></div>
-      <div class="aff">♡ <b id="m-aff">0</b></div>
-    </div>
-
     <div id="stage" class="stage">
       <div class="room-bg" aria-hidden="true"></div>
 
+      <header class="top">
+        <div class="identity">
+          <div class="brand">??</div>
+          <div id="title" class="title">???</div>
+        </div>
+        <div class="top-actions">
+          <button id="btn-mood" class="chip" type="button" aria-pressed="false">??</button>
+          <button id="btn-sound" class="chip" type="button" aria-pressed="true" title="???????">??</button>
+        </div>
+      </header>
+
+      <div id="status" class="status" aria-label="??">
+        <div class="stat"><span>?</span><i id="m-hunger"></i></div>
+        <div class="stat"><span>?</span><i id="m-fun"></i></div>
+        <div class="stat"><span>??</span><i id="m-energy"></i></div>
+        <div class="aff">? <b id="m-aff">0</b></div>
+      </div>
+
       <div id="bubble" class="bubble hidden"></div>
       <img id="pet-ghost" class="pet pet-ghost" alt="" draggable="false" aria-hidden="true" />
-      <canvas id="pet" class="pet" width="256" height="256" role="img" aria-label="小七"></canvas>
+      <canvas id="pet" class="pet" width="256" height="256" role="img" aria-label="??"></canvas>
       <div id="ball" class="ball hidden"></div>
       <div id="treat" class="treat hidden"></div>
       <div id="need-chip" class="need-chip hidden"></div>
 
-      <nav class="dock" aria-label="操作">
-        <button type="button" data-act="pet"><span class="ico">🐾</span><span>摸摸</span></button>
-        <button type="button" data-act="feed"><span class="ico">🥣</span><span>喂食</span></button>
-        <button type="button" data-act="treat"><span class="ico">🍪</span><span>零食</span></button>
-        <button type="button" data-act="ball"><span class="ico">🎾</span><span>追球</span></button>
-        <button type="button" data-act="rps"><span class="ico">✊</span><span>猜拳</span></button>
-        <button type="button" data-act="jump"><span class="ico">✨</span><span>蹦跳</span></button>
+      <nav class="dock" aria-label="??">
+        <button type="button" data-act="pet"><span class="ico">??</span><span>??</span></button>
+        <button type="button" data-act="feed"><span class="ico">??</span><span>??</span></button>
+        <button type="button" data-act="treat"><span class="ico">??</span><span>??</span></button>
+        <button type="button" data-act="ball"><span class="ico">??</span><span>??</span></button>
+        <button type="button" data-act="rps"><span class="ico">?</span><span>??</span></button>
+        <button type="button" data-act="jump"><span class="ico">?</span><span>??</span></button>
       </nav>
+
+      <p class="hint">?????? � ??????? � Safari ?????? � v50</p>
     </div>
 
     <div id="rps" class="rps-overlay hidden">
       <div class="rps-card">
         <div class="rps-head">
-          <h2>和小七猜拳</h2>
+          <h2>?????</h2>
           <div class="rps-score">
-            <span>你 <b id="rps-you">0</b></span>
-            <span class="dot">·</span>
-            <span>小七 <b id="rps-pet">0</b></span>
-            <span class="dot">·</span>
-            <span>平 <b id="rps-draw">0</b></span>
+            <span>? <b id="rps-you">0</b></span>
+            <span class="dot">�</span>
+            <span>?? <b id="rps-pet">0</b></span>
+            <span class="dot">�</span>
+            <span>? <b id="rps-draw">0</b></span>
           </div>
         </div>
 
         <div id="rps-arena" class="rps-arena">
           <div class="rps-side">
-            <div class="rps-label">你</div>
-            <div id="rps-you-hand" class="rps-hand">❔</div>
+            <div class="rps-label">?</div>
+            <div id="rps-you-hand" class="rps-hand">?</div>
           </div>
           <div id="rps-vs" class="rps-vs">VS</div>
           <div class="rps-side">
-            <div class="rps-label">小七</div>
-            <div id="rps-pet-hand" class="rps-hand">❔</div>
+            <div class="rps-label">??</div>
+            <div id="rps-pet-hand" class="rps-hand">?</div>
           </div>
         </div>
 
-        <p id="rps-status" class="rps-status">选一个出拳吧</p>
+        <p id="rps-status" class="rps-status">??????</p>
 
         <div id="rps-choices" class="rps-choices">
           <button type="button" class="rps-choice" data-rps="rock">
-            <span class="ico">✊</span><span>石头</span>
+            <span class="ico">?</span><span>??</span>
           </button>
           <button type="button" class="rps-choice" data-rps="scissors">
-            <span class="ico">✌️</span><span>剪刀</span>
+            <span class="ico">??</span><span>??</span>
           </button>
           <button type="button" class="rps-choice" data-rps="paper">
-            <span class="ico">✋</span><span>布</span>
+            <span class="ico">?</span><span>?</span>
           </button>
         </div>
 
         <div id="rps-actions" class="rps-actions hidden">
-          <button type="button" id="rps-again" class="primary">再来一局</button>
-          <button type="button" id="rps-close" class="ghost">先这样</button>
+          <button type="button" id="rps-again" class="primary">????</button>
+          <button type="button" id="rps-close" class="ghost">???</button>
         </div>
       </div>
     </div>
-
-    <p class="hint">拖小七可移动 · 闲着会自己走走 · Safari 可加到主屏幕 · v49</p>
   </div>
-  <script src="app.js?v=49"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>

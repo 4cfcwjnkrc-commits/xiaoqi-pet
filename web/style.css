@@ -22,40 +22,29 @@
 html, body {
   margin: 0;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(255, 255, 255, 0.55), transparent 55%),
-    linear-gradient(165deg, var(--bg1), var(--bg2) 60%, #eadfd4);
+  background: #e8efe9;
 }
 
 #app {
   position: relative;
   width: 100%;
   height: 100%;
-  margin: 0 auto;
-  padding: calc(6px + var(--safe-t)) 0 calc(4px + var(--safe-b));
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  display: block;
 }
 
-.top,
-.status {
-  margin-left: 10px;
-  margin-right: 10px;
-  flex-shrink: 0;
-}
-
+/* 房间铺满整屏；顶栏/状态叠在背景上 */
 .stage {
-  /* 手机：横向铺满、纵向吃满剩余空间，不再按 9:19.5 缩成小卡片 */
-  position: relative;
-  flex: 1 1 auto;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 0;
-  height: auto;
+  height: 100%;
   margin: 0;
   border-radius: 0;
   overflow: hidden;
@@ -64,42 +53,62 @@ html, body {
   box-shadow: none;
 }
 
-.hint {
-  margin: 4px 10px 0;
-  text-align: center;
-  font-size: 0.68rem;
-  color: var(--muted);
-  flex-shrink: 0;
+.top {
+  position: absolute;
+  top: calc(10px + var(--safe-t));
+  left: 12px;
+  right: 12px;
+  z-index: 16;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-/* 较宽屏幕仍居中成卡片，避免桌面浏览器拉太扁 */
+.status {
+  position: absolute;
+  top: calc(58px + var(--safe-t));
+  left: 12px;
+  right: 12px;
+  z-index: 16;
+  margin: 0;
+}
+
+.hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + var(--safe-b));
+  z-index: 11;
+  margin: 0;
+  text-align: center;
+  font-size: 0.62rem;
+  color: rgba(44, 52, 47, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+/* 宽屏：仍是居中卡片，但 UI 同样叠在房间里 */
 @media (min-width: 520px) {
   #app {
     width: min(100%, 430px);
+    height: min(100dvh, 920px);
+    margin: 0 auto;
     padding: calc(8px + var(--safe-t)) 10px calc(8px + var(--safe-b));
   }
 
-  .top,
-  .status {
-    margin-left: 0;
-    margin-right: 0;
-  }
-
   .stage {
-    --stage-ratio: 9 / 19.5;
-    flex: 0 1 auto;
-    width: min(100%, calc((100dvh - 7.5rem - var(--safe-t) - var(--safe-b)) * 9 / 19.5));
-    aspect-ratio: var(--stage-ratio);
-    max-height: calc(100dvh - 7.5rem - var(--safe-t) - var(--safe-b));
-    margin: 0 auto;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    min-height: calc(100dvh - 2rem - var(--safe-t) - var(--safe-b));
+    max-height: calc(100dvh - 1rem - var(--safe-t) - var(--safe-b));
     border-radius: 22px;
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.45),
       0 8px 20px rgba(40, 30, 20, 0.1);
-  }
-
-  .hint {
-    margin: 4px 4px 0;
   }
 }
 
@@ -107,14 +116,6 @@ html, body {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: 5;
   gap: 8px;
 }
 
@@ -128,11 +129,13 @@ html, body {
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
 }
 
 .title {
   font-size: 0.78rem;
   color: var(--muted);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
 .chip {
@@ -158,12 +161,12 @@ html, body {
   gap: 8px;
   align-items: center;
   padding: 8px 10px;
-  background: var(--chip);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-radius: 16px;
-  z-index: 5;
-  box-shadow: 0 4px 16px rgba(40, 30, 20, 0.06);
+  z-index: 16;
+  box-shadow: 0 4px 16px rgba(40, 30, 20, 0.1);
 }
 
 .stat {
@@ -216,7 +219,7 @@ html, body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url("decor/room_bg_8.jpg?v=49") center / cover no-repeat;
+  background: url("decor/room_bg_8.jpg?v=50") center / cover no-repeat;
   pointer-events: none;
 }
 
@@ -579,9 +582,9 @@ canvas.pet {
 
 .dock {
   position: absolute;
-  left: 16%;
-  right: 16%;
-  bottom: 10px;
+  left: 10%;
+  right: 10%;
+  bottom: calc(12px + var(--safe-b));
   z-index: 12;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
